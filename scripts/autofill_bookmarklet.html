@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>JobPilot 1-Click ATS AutoFill</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #0f172a;
+            color: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 650px;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+        h1 {
+            color: #38bdf8;
+            margin-top: 0;
+            font-size: 24px;
+        }
+        p {
+            color: #cbd5e1;
+            line-height: 1.6;
+        }
+        .button-box {
+            background: #0f172a;
+            padding: 24px;
+            border-radius: 12px;
+            text-align: center;
+            margin: 30px 0;
+            border: 2px dashed #38bdf8;
+        }
+        .bookmarklet-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            color: #ffffff !important;
+            padding: 14px 28px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: move;
+            box-shadow: 0 4px 15px rgba(37,99,235,0.4);
+            user-select: none;
+        }
+        .bookmarklet-btn:hover {
+            background: linear-gradient(135deg, #0369a1, #1d4ed8);
+        }
+        .steps {
+            background: #0f172a;
+            border-radius: 8px;
+            padding: 20px 24px;
+            margin-top: 20px;
+        }
+        .steps ol {
+            margin: 0;
+            padding-left: 20px;
+        }
+        .steps li {
+            margin-bottom: 12px;
+            color: #94a3b8;
+        }
+        .steps li strong {
+            color: #f8fafc;
+        }
+        .badge {
+            background: #10b981;
+            color: #ffffff;
+            font-size: 12px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>&#9889; JobPilot 1-Click ATS AutoFill <span class="badge">Your Name</span></h1>
+        <p>This button instantly fills 100% of your candidate details (Name, Email <code>your.email@example.com</code>, Phone, Current CTC 19 LPA, Expected CTC 25 LPA, 15 Days Notice, CurrentEmployer Experience) on <strong>any job portal</strong> in your normal Chrome browser.</p>
+        
+        <div class="button-box">
+            <p style="margin-top:0; font-size: 14px; color:#94a3b8;">Drag this button directly to your Chrome Bookmarks Bar:</p>
+            <a class="bookmarklet-btn" href="javascript:%28function%28%29%20%7B%20const%20PROFILE%20%3D%20%7B%20name%3A%20%22Your%20Name%22%2C%20firstName%3A%20%22FirstName%22%2C%20lastName%3A%20%22LastName%22%2C%20email%3A%20%22your_email_user%40gmail.com%22%2C%20phone%3A%20%229876543210%22%2C%20phoneFull%3A%20%22%2B+91-9876543210%22%2C%20company%3A%20%22CurrentEmployer%20Strategy%20Consultants%22%2C%20location%3A%20%22Bengaluru%2C%20India%22%2C%20linkedin%3A%20%22https%3A//www.linkedin.com/in/your-linkedin-handle/%22%2C%20currentCtc%3A%20%2219%20LPA%22%2C%20currentCtcNum%3A%20%221950000%22%2C%20expectedCtc%3A%20%2225%20LPA%22%2C%20expectedCtcNum%3A%20%222500000%22%2C%20noticeDays%3A%20%2215%22%2C%20noticeText%3A%20%2215%20Days%20%28Serving%20Notice%20Period%29%22%2C%20experienceYears%3A%20%223.5%22%2C%20wfo%3A%20%22Yes%2C%20comfortable%20working%205%20days%20from%20office%20in%20Bangalore.%22%20%7D%3B%20function%20triggerInputEvents%28el%2C%20val%29%20%7B%20el.focus%28%29%3B%20el.value%20%3D%20val%3B%20el.dispatchEvent%28new%20Event%28%27input%27%2C%20%7B%20bubbles%3A%20true%20%7D%29%29%3B%20el.dispatchEvent%28new%20Event%28%27change%27%2C%20%7B%20bubbles%3A%20true%20%7D%29%29%3B%20el.dispatchEvent%28new%20Event%28%27blur%27%2C%20%7B%20bubbles%3A%20true%20%7D%29%29%3B%20%7D%20let%20filledCount%20%3D%200%3B%20const%20inputs%20%3D%20document.querySelectorAll%28%27input%3Anot%28%5Btype%3D%22hidden%22%5D%29%3Anot%28%5Btype%3D%22file%22%5D%29%3Anot%28%5Btype%3D%22checkbox%22%5D%29%3Anot%28%5Btype%3D%22radio%22%5D%29%2C%20textarea%27%29%3B%20inputs.forEach%28inp%20%3D%3E%20%7B%20const%20id%20%3D%20%28inp.id%20%7C%7C%20%27%27%29.toLowerCase%28%29%3B%20const%20name%20%3D%20%28inp.name%20%7C%7C%20%27%27%29.toLowerCase%28%29%3B%20const%20placeholder%20%3D%20%28inp.placeholder%20%7C%7C%20%27%27%29.toLowerCase%28%29%3B%20const%20label%20%3D%20%28inp.closest%28%27label%27%29%20%7C%7C%20inp.closest%28%27div%27%29%20%7C%7C%20%7B%7D%29.innerText%20%3F%20inp.closest%28%27label%2C%20div%2C%20.application-question%2C%20.custom-question%27%29.innerText.toLowerCase%28%29%20%3A%20%27%27%3B%20const%20combined%20%3D%20%60%24%7Bid%7D%20%24%7Bname%7D%20%24%7Bplaceholder%7D%20%24%7Blabel%7D%60%3B%20if%20%28name%20%3D%3D%3D%20%27name%27%20%7C%7C%20id%20%3D%3D%3D%20%27name%27%20%7C%7C%20combined.includes%28%27full%20name%27%29%20%7C%7C%20%28combined.includes%28%27name%27%29%20%26%26%20%21combined.includes%28%27company%27%29%20%26%26%20%21combined.includes%28%27user%27%29%20%26%26%20%21combined.includes%28%27first%27%29%20%26%26%20%21combined.includes%28%27last%27%29%29%29%20%7B%20triggerInputEvents%28inp%2C%20PROFILE.name%29%3B%20filledCount%2B%2B%3B%20%7D%20else%20if%20%28combined.includes%28%27first%20name%27%29%20%7C%7C%20name%20%3D%3D%3D%20%27firstname%27%29%20%7B%20triggerInputEvents%28inp%2C%20PROFILE.firstName%29%3B%20filledCount%2B%2B%3B%20%7D%20else%20if%20%28combined.includes%28%27last%20name%27%29%20%7C%7C%20name%20%3D%3D%3D%20%27lastname%27%29%20%7B%20triggerInputEvents%28inp%2C%20PROFILE.lastName%29%3B%20filledCount%2B%2B%3B%20%7D%20else%20if%20%28inp.type%20%3D%3D%3D%20%27email%27%20%7C%7C%20name.includes%28%27email%27%29%20%7C%7C%20id.includes%28%27email%27%29%20%7C%7C%20combined.includes%28%27email%20address%27%29%29%20%7B%20triggerInputEvents%28inp%2C%20PROFILE.email%29%3B%20filledCount%2B%2B%3B%20%7D%20else%20if%20%28inp.type%20%3D%3D%3D%20%27tel%27%20%7C%7C%20name.includes%28%27phone%27%29%20%7C%7C%20id.includes%28%27phone%27%29%20%7C%7C%20combined.includes%28%27phone%27%29%20%7C%7C%20combined.includes%28%27mobile%27%29%29%20%7B%20triggerInputEvents%28inp%2C%20PROFILE.phone%29%3B%20filledCount%2B%2B%3B%20%7D%20else%20if%20%28name.includes%28%27org%27%29%20%7C%7C%20name.includes%28%27company%27%29%20%7C%7C%20combined.includes%28%27current%20company%27%29%20%7C%7C%20combined.includes%28%27employer%27%29%29%20%7B%20triggerInputEvents%28inp%2C%20PROFILE.company%29%3B%20filledCount%2B%2B%3B%20%7D%20else%20if%20%28combined.includes%28%27linkedin%27%29%20%7C%7C%20name.includes%28%27linkedin%27%29%20%7C%7C%20placeholder.includes%28%27linkedin%27%29%29%20%7B%20triggerInputEvents%28inp%2C%20PROFILE.linkedin%29%3B%20filledCount%2B%2B%3B%20%7D%20else%20if%20%28name.includes%28%27location%27%29%20%7C%7C%20id.includes%28%27location%27%29%20%7C%7C%20combined.includes%28%27current%20location%27%29%20%7C%7C%20combined.includes%28%27city%27%29%29%20%7B%20triggerInputEvents%28inp%2C%20PROFILE.location%29%3B%20filledCount%2B%2B%3B%20%7D%20else%20if%20%28combined.includes%28%27current%27%29%20%26%26%20%28combined.includes%28%27ctc%27%29%20%7C%7C%20combined.includes%28%27salary%27%29%20%7C%7C%20combined.includes%28%27compensation%27%29%29%29%20%7B%20const%20val%20%3D%20inp.type%20%3D%3D%3D%20%27number%27%20%7C%7C%20name.includes%28%27amount%27%29%20%3F%20PROFILE.currentCtcNum%20%3A%20PROFILE.currentCtc%3B%20triggerInputEvents%28inp%2C%20val%29%3B%20filledCount%2B%2B%3B%20%7D%20else%20if%20%28combined.includes%28%27expected%27%29%20%26%26%20%28combined.includes%28%27ctc%27%29%20%7C%7C%20combined.includes%28%27salary%27%29%20%7C%7C%20combined.includes%28%27compensation%27%29%29%29%20%7B%20const%20val%20%3D%20inp.type%20%3D%3D%3D%20%27number%27%20%7C%7C%20name.includes%28%27amount%27%29%20%3F%20PROFILE.expectedCtcNum%20%3A%20PROFILE.expectedCtc%3B%20triggerInputEvents%28inp%2C%20val%29%3B%20filledCount%2B%2B%3B%20%7D%20else%20if%20%28combined.includes%28%27notice%27%29%20%7C%7C%20combined.includes%28%27availability%27%29%29%20%7B%20const%20val%20%3D%20inp.type%20%3D%3D%3D%20%27number%27%20%3F%20PROFILE.noticeDays%20%3A%20PROFILE.noticeText%3B%20triggerInputEvents%28inp%2C%20val%29%3B%20filledCount%2B%2B%3B%20%7D%20else%20if%20%28combined.includes%28%27experience%27%29%20%7C%7C%20combined.includes%28%27years%20of%20exp%27%29%29%20%7B%20triggerInputEvents%28inp%2C%20PROFILE.experienceYears%29%3B%20filledCount%2B%2B%3B%20%7D%20else%20if%20%28combined.includes%28%27office%27%29%20%7C%7C%20combined.includes%28%27hsr%27%29%20%7C%7C%20combined.includes%28%27wfo%27%29%20%7C%7C%20combined.includes%28%27relocate%27%29%29%20%7B%20triggerInputEvents%28inp%2C%20PROFILE.wfo%29%3B%20filledCount%2B%2B%3B%20%7D%20%7D%29%3B%20const%20radios%20%3D%20document.querySelectorAll%28%27input%5Btype%3D%22radio%22%5D%27%29%3B%20radios.forEach%28r%20%3D%3E%20%7B%20const%20parent%20%3D%20r.closest%28%27label%2C%20div%2C%20.application-question%27%29%3B%20const%20text%20%3D%20%28parent%20%3F%20parent.innerText%20%3A%20%27%27%29.toLowerCase%28%29%3B%20if%20%28text.includes%28%270-15%27%29%20%7C%7C%20text.includes%28%2715%20days%27%29%20%7C%7C%20text.includes%28%27immediate%27%29%20%7C%7C%20text.includes%28%27yes%27%29%20%7C%7C%20text.includes%28%27linkedin%27%29%20%7C%7C%20text.includes%28%27career%20site%27%29%29%20%7B%20r.click%28%29%3B%20r.checked%20%3D%20true%3B%20r.dispatchEvent%28new%20Event%28%27change%27%2C%20%7B%20bubbles%3A%20true%20%7D%29%29%3B%20filledCount%2B%2B%3B%20%7D%20%7D%29%3B%20const%20selects%20%3D%20document.querySelectorAll%28%27select%27%29%3B%20selects.forEach%28s%20%3D%3E%20%7B%20for%20%28let%20i%20%3D%200%3B%20i%20%3C%20s.options.length%3B%20i%2B%2B%29%20%7B%20const%20optText%20%3D%20%28s.options%5Bi%5D.text%20%7C%7C%20%27%27%29.toLowerCase%28%29%3B%20const%20optVal%20%3D%20%28s.options%5Bi%5D.value%20%7C%7C%20%27%27%29.toLowerCase%28%29%3B%20if%20%28optText.includes%28%2715%27%29%20%7C%7C%20optText.includes%28%27immediate%27%29%20%7C%7C%20optText.includes%28%27yes%27%29%20%7C%7C%20optText.includes%28%27linkedin%27%29%29%20%7B%20s.selectedIndex%20%3D%20i%3B%20s.dispatchEvent%28new%20Event%28%27change%27%2C%20%7B%20bubbles%3A%20true%20%7D%29%29%3B%20filledCount%2B%2B%3B%20break%3B%20%7D%20%7D%20%7D%29%3B%20const%20banner%20%3D%20document.createElement%28%27div%27%29%3B%20banner.style.cssText%20%3D%20%27position%3Afixed%3Btop%3A20px%3Bright%3A20px%3Bz-index%3A9999999%3Bbackground%3A%2310b981%3Bcolor%3A%23ffffff%3Bpadding%3A16px%2024px%3Bborder-radius%3A10px%3Bfont-family%3Asans-serif%3Bfont-size%3A15px%3Bfont-weight%3Abold%3Bbox-shadow%3A0%208px%2030px%20rgba%280%2C0%2C0%2C0.3%29%3Bdisplay%3Aflex%3Balign-items%3Acenter%3Bgap%3A10px%3B%27%3B%20banner.innerHTML%20%3D%20%60%3Cspan%3E%26%2310004%3B%3C/span%3E%20JobPilot%20AutoFill%3A%20Filled%20%24%7BfilledCount%7D%20fields%20for%20Your%20Name%21%60%3B%20document.body.appendChild%28banner%29%3B%20setTimeout%28%28%29%20%3D%3E%20banner.remove%28%29%2C%204000%29%3B%20%7D%29%28%29%3B">&#9889; AutoFill Job</a>
+        </div>
+
+        <div class="steps">
+            <h3 style="color:#e2e8f0; margin-top:0;">How to Use (2 Simple Steps):</h3>
+            <ol>
+                <li><strong>Drag & Drop:</strong> Drag the blue <code>&#9889; AutoFill Job</code> button up to your browser's <strong>Bookmarks Bar</strong> (press <code>Ctrl + Shift + B</code> if your bookmarks bar is hidden).</li>
+                <li><strong>Open Any Job & Click:</strong> When you open any application page (Lever, Keka, PyjamaHR, Workday, Greenhouse) in your normal tabs, click <code>&#9889; AutoFill Job</code> on your bookmarks bar. <em>All fields are populated instantly!</em></li>
+            </ol>
+        </div>
+    </div>
+</body>
+</html>

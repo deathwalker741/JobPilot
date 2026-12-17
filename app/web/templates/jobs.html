@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <h1 class="text-2xl font-bold">Top 50 Matched Jobs</h1>
+      <form method="post" action="/jobs/auto-apply-all">
+        <button type="submit" class="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow">Auto-Apply All Top Jobs</button>
+      </form>
+    </div>
+
+    <!-- Filters -->
+    <form method="get" action="/jobs" class="flex flex-wrap items-center gap-2 text-sm">
+      <input type="text" name="q" value="{{ filter_q }}" placeholder="Filter title/company..." class="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900" />
+      <select name="remote_type" class="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900">
+        <option value="">All Workplace Types</option>
+        <option value="remote" {% if filter_remote == 'remote' %}selected{% endif %}>Remote</option>
+        <option value="hybrid" {% if filter_remote == 'hybrid' %}selected{% endif %}>Hybrid</option>
+        <option value="onsite" {% if filter_remote == 'onsite' %}selected{% endif %}>Onsite</option>
+      </select>
+      <select name="status" class="px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900">
+        <option value="">All Statuses</option>
+        <option value="new" {% if filter_status == 'new' %}selected{% endif %}>New</option>
+        <option value="shortlisted" {% if filter_status == 'shortlisted' %}selected{% endif %}>Shortlisted</option>
+      </select>
+      <button type="submit" class="px-3 py-1.5 rounded bg-indigo-600 text-white">Filter</button>
+    </form>
+  </div>
+
+  <!-- Paste a Job URL manual box (Section 4.C) -->
+  <form method="post" action="/jobs/paste-url" class="p-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-wrap gap-2 items-center text-sm">
+    <input type="url" name="url" required placeholder="Paste a public job URL..." class="flex-1 px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-transparent" />
+    <input type="text" name="raw_text" placeholder="Optional: paste job description text..." class="flex-1 px-3 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-transparent" />
+    <button type="submit" class="px-3 py-1.5 rounded bg-slate-800 text-white dark:bg-slate-700">Add Job</button>
+  </form>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Jobs Table -->
+    <div class="lg:col-span-2 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-slate-100 dark:bg-slate-800 text-xs uppercase">
+          <tr>
+            <th class="p-3">Score</th>
+            <th class="p-3">Role &amp; Company</th>
+            <th class="p-3">Location</th>
+            <th class="p-3">Source</th>
+            <th class="p-3">Status</th>
+            <th class="p-3">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+          {% for job, score in rows %}
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50">
+            <td class="p-3 font-bold text-indigo-600 dark:text-indigo-400">{{ score.final_score if score else '—' }}</td>
+            <td class="p-3">
+              <button hx-get="/jobs/{{ job.id }}/drawer" hx-target="#job-drawer" class="font-semibold text-left hover:underline">{{ job.title }}</button>
+              <div class="text-xs text-slate-500">{{ job.company }}</div>
+            </td>
+            <td class="p-3 text-xs">{{ job.location }} ({{ job.remote_type }})</td>
+            <td class="p-3 text-xs">{{ job.source }}</td>
+            <td class="p-3" id="status-{{ job.id }}">
+              <span class="px-2 py-0.5 text-xs rounded bg-slate-100 dark:bg-slate-800">{{ job.status.value }}</span>
+            </td>
+            <td class="p-3 flex items-center gap-1">
+              <button hx-post="/jobs/{{ job.id }}/shortlist" hx-target="#status-{{ job.id }}" class="px-2 py-1 text-xs rounded bg-emerald-600 text-white">Shortlist</button>
+              <button hx-post="/jobs/{{ job.id }}/skip" hx-target="#status-{{ job.id }}" class="px-2 py-1 text-xs rounded bg-slate-600 text-white">Skip</button>
+              <form method="post" action="/jobs/{{ job.id }}/tailor" class="inline">
+                <button type="submit" class="px-2 py-1 text-xs rounded bg-indigo-600 text-white">Tailor</button>
+              </form>
+              <form method="post" action="/jobs/{{ job.id }}/auto-apply" class="inline">
+                <button type="submit" class="px-2 py-1 text-xs rounded bg-emerald-700 text-white font-semibold">Auto-Apply</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Detail Drawer -->
+    <div id="job-drawer" class="p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+      <p class="text-sm text-slate-500">Click any job title on the left to inspect match rationale, matched/missing skills, and application assist controls.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

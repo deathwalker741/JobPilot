@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="space-y-5">
+  <div>
+    <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">Analytics</h1>
+    <p class="text-xs text-zinc-500 mt-0.5">Ingestion, submission, and recruiter response breakdown by source.</p>
+  </div>
+
+  <div class="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-white dark:bg-zinc-900/60 overflow-x-auto">
+    <table class="w-full text-left text-xs">
+      <thead class="bg-zinc-50 dark:bg-zinc-900 text-zinc-500 font-medium border-b border-zinc-200/80 dark:border-zinc-800/80">
+        <tr>
+          <th class="py-3 pl-4 pr-3">Source</th>
+          <th class="py-3 pr-3">Jobs Ingested</th>
+          <th class="py-3 pr-3">Applications Submitted</th>
+          <th class="py-3 pr-4">Recruiter Responses</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800/60">
+        {% for src, stats in source_stats.items() %}
+        <tr class="hover:bg-zinc-50/80 dark:hover:bg-zinc-800/30">
+          <td class="py-3 pl-4 pr-3 font-medium text-zinc-900 dark:text-zinc-100">{{ src }}</td>
+          <td class="py-3 pr-3 tabular-nums text-zinc-600 dark:text-zinc-400">{{ stats.jobs }}</td>
+          <td class="py-3 pr-3 tabular-nums font-medium text-indigo-600 dark:text-indigo-400">{{ stats.applied }}</td>
+          <td class="py-3 pr-4 tabular-nums font-medium text-emerald-600 dark:text-emerald-400">{{ stats.responses }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="py-8 text-center text-zinc-500">No source analytics yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

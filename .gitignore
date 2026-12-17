@@ -1,0 +1,32 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local data and secrets (Strictly private)
+data/
+!data/master/.gitkeep
+!data/generated/.gitkeep
+.env
+credentials.json
+token.json
+*.db
+*.sqlite
+*.sqlite3
+
+# Testing / tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+

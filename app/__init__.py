@@ -1,0 +1,2 @@
+"""JobPilot application package."""
+

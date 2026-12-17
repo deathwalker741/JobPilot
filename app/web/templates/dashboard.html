@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="space-y-6">
+
+  <!-- Page Header -->
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">Overview</h1>
+      <p class="text-xs text-zinc-500 mt-0.5">Live summary of your job applications, recruiter replies, and portal automation.</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <form method="post" action="/inbox/sync-gmail" class="inline">
+        <button type="submit" class="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 text-xs font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer transition-colors">
+          Sync Gmail
+        </button>
+      </form>
+      <a href="/export/applications.csv" class="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 text-xs font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+        Export CSV
+      </a>
+    </div>
+  </div>
+
+  <!-- 4-Card KPI Strip -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+    <div class="p-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-white dark:bg-zinc-900/60">
+      <div class="text-[11px] font-medium text-zinc-500">Total Submitted</div>
+      <div class="text-2xl font-semibold mt-1 text-zinc-900 dark:text-white tabular-nums">
+        {{ filtered_total }}
+        {% if filtered_total != total_submitted %}
+        <span class="text-xs text-zinc-400 font-normal">/ {{ total_submitted }}</span>
+        {% endif %}
+      </div>
+      <div class="text-[11px] text-emerald-600 dark:text-emerald-400 mt-0.5">Verified applications</div>
+    </div>
+
+    <div class="p-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-white dark:bg-zinc-900/60">
+      <div class="text-[11px] font-medium text-zinc-500">Portal &amp; Direct</div>
+      <div class="text-2xl font-semibold mt-1 text-indigo-600 dark:text-indigo-400 tabular-nums">
+        {{ filtered_easy_apply }}
+        {% if filtered_easy_apply != easy_apply_count %}
+        <span class="text-xs text-zinc-400 font-normal">/ {{ easy_apply_count }}</span>
+        {% endif %}
+      </div>
+      <div class="text-[11px] text-zinc-400 mt-0.5">Career portals &amp; boards</div>
+    </div>
+
+    <div class="p-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-white dark:bg-zinc-900/60">
+      <div class="text-[11px] font-medium text-zinc-500">Gmail Outreach</div>
+      <div class="text-2xl font-semibold mt-1 text-zinc-900 dark:text-white tabular-nums">
+        {{ filtered_mail_outreach }}
+        {% if filtered_mail_outreach != mail_outreach_count %}
+        <span class="text-xs text-zinc-400 font-normal">/ {{ mail_outreach_count }}</span>
+        {% endif %}
+      </div>
+      <div class="text-[11px] text-zinc-400 mt-0.5">Recruiter emails sent</div>
+    </div>
+
+    <a href="/inbox" class="block p-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-white dark:bg-zinc-900/60 hover:border-emerald-400/60 transition-colors">
+      <div class="text-[11px] font-medium text-zinc-500">HR Replies &amp; Rate</div>
+      <div class="text-2xl font-semibold mt-1 text-emerald-600 dark:text-emerald-400 tabular-nums">
+        {{ hr_responses_count }}
+        <span class="text-xs text-zinc-400 font-normal">({{ response_rate }}%)</span>
+      </div>
+      <div class="text-[11px] text-zinc-400 mt-0.5">Open inbox &rarr;</div>
+    </a>
+  </div>
+
+  <!-- Collapsible Manual Automation Launcher (auto-expanded when running) -->
+  {% if is_running %}
+    {% include "partials/automation_panel.html" with context %}
+  {% else %}
+  <details class="group rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-white dark:bg-zinc-900/60 overflow-hidden">
+    <summary class="px-5 py-3.5 flex items-center justify-between cursor-pointer select-none list-none hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+        <span class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Manual Portal Launcher</span>
+        <span class="text-xs text-zinc-500 hidden sm:inline">Run a targeted batch on demand</span>
+      </div>
+      <span class="text-xs font-medium text-indigo-600 dark:text-indigo-400 group-open:hidden">Expand &darr;</span>
+      <span class="text-xs font-medium text-zinc-500 hidden group-open:inline">Hide &uarr;</span>
+    </summary>
+    <div class="border-t border-zinc-200/70 dark:border-zinc-800/70">
+      {% include "partials/automation_panel.html" with context %}
+    </div>
+  </details>
+  {% endif %}
+
+  <!-- Latest 4 HR Replies -->
+  {% if inbox_replies %}
+  <section class="p-5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-white dark:bg-zinc-900/60 space-y-3">
+    <div class="flex items-center justify-between gap-2">
+      <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+        Latest Recruiter Replies
+      </h2>
+      <a href="/inbox" class="text-xs text-indigo-600 dark:text-indigo-400 hover:underline font-medium">
+        View all {{ hr_responses_count }} in Inbox &rarr;
+      </a>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      {% for item in inbox_replies %}
+      <div class="p-3.5 rounded-xl border border-zinc-200/70 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-950/50 space-y-1">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+            {% if item.job %}{{ item.job.company }} — {{ item.job.title }}{% else %}{{ item.msg.subject }}{% endif %}
+          </div>
+          <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-medium uppercase bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+            {{ item.msg.classification.value }}
+          </span>
+        </div>
+        <div class="text-[11px] text-zinc-500 truncate">{{ item.msg.sender }}</div>
+        <div class="text-xs text-zinc-600 dark:text-zinc-400 line-clamp-2">{{ item.msg.snippet }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- Searchable & Paginated Applications Table -->
+  <section class="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-white dark:bg-zinc-900/60 overflow-hidden">
+    <div class="p-4 border-b border-zinc-200/80 dark:border-zinc-800/80 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <h2 id="apps-table-heading" class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Submitted Applications</h2>
+        <span class="text-xs text-zinc-500 tabular-nums">({{ filtered_total }} matching)</span>
+      </div>
+
+      <form method="get" action="/" class="flex flex-wrap items-center gap-2">
+        <input type="search" name="q" value="{{ q }}" placeholder="Search company or role..."
+               class="text-xs py-1.5 px-3 w-44 sm:w-52 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 text-zinc-800 dark:text-zinc-200 placeholder:text-zinc-400 focus:outline-none focus:border-indigo-500" />
+
+        <select name="session_filter" onchange="this.form.submit()" aria-label="Filter by date"
+                class="text-xs py-1.5 px-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 focus:outline-none">
+          {% for val, label in available_sessions %}
+          <option value="{{ val }}" {% if session_filter == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+
+        <select name="channel_filter" onchange="this.form.submit()" aria-label="Filter by channel"
+                class="text-xs py-1.5 px-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 focus:outline-none">
+          {% for val, label in available_channels %}
+          <option value="{{ val }}" {% if channel_filter == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+
+        <select name="status_filter" onchange="this.form.submit()" aria-label="Filter by status"
+                class="text-xs py-1.5 px-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 focus:outline-none">
+          {% for val, label in available_statuses %}
+          <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+
+        {% if q or session_filter != 'all' or channel_filter != 'all' or status_filter != 'all' %}
+        <a href="/" class="text-xs text-indigo-600 dark:text-indigo-400 hover:underline px-1.5 font-medium">Reset</a>
+        {% endif %}
+      </form>
+    </div>
+
+    <div tabindex="0" role="region" aria-labelledby="apps-table-heading" class="overflow-x-auto">
+      <table class="w-full text-left text-xs border-collapse">
+        <thead class="sticky top-0 bg-zinc-50/95 dark:bg-zinc-900/95 backdrop-blur-sm">
+          <tr class="border-b border-zinc-200/80 dark:border-zinc-800/80 text-zinc-500 font-medium">
+            <th class="py-3 pl-4 pr-3 w-12">#</th>
+            <th class="py-3 pr-3">Company</th>
+            <th class="py-3 pr-3">Role</th>
+            <th class="py-3 pr-3">Source</th>
+            <th class="py-3 pr-3">Applied (IST)</th>
+            <th class="py-3 pr-3">Status</th>
+            <th class="py-3 pr-3">Resume</th>
+            <th class="py-3 pr-4">Proof</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-zinc-100 dark:divide-zinc-800/60">
+          {% for item in submitted_apps %}
+          <tr class="hover:bg-zinc-50/80 dark:hover:bg-zinc-800/30 transition-colors">
+            <td class="py-3 pl-4 pr-3 text-zinc-400 font-mono">{{ start_idx + loop.index }}</td>
+            <td class="py-3 pr-3 font-medium text-zinc-900 dark:text-zinc-100 whitespace-nowrap">{{ item.job.company }}</td>
+            <td class="py-3 pr-3 max-w-xs truncate">
+              <a href="{{ item.job.apply_url or item.job.url }}" target="_blank" class="text-indigo-600 dark:text-indigo-400 hover:underline">
+                {{ item.job.title }}
+              </a>
+            </td>
+            <td class="py-3 pr-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                {{ item.job.source.value if item.job.source is not string and item.job.source else (item.job.source or item.channel_type) }}
+              </span>
+            </td>
+            <td class="py-3 pr-3 text-zinc-500 font-mono text-[11px] whitespace-nowrap">
+              {{ item.applied_time_formatted or (item.app.applied_at.strftime('%Y-%m-%d %H:%M') if item.app.applied_at else 'Verified') }}
+            </td>
+            <td class="py-3 pr-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-medium uppercase
+                           {% if item.app.status.value in ('interview', 'screening', 'offer') %}bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300
+                           {% elif item.app.status.value == 'acknowledged' %}bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300
+                           {% else %}bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300{% endif %}">
+                {{ item.app.status.value }}
+              </span>
+            </td>
+            <td class="py-3 pr-3 whitespace-nowrap">
+              {% if item.pdf_url %}
+              <a href="{{ item.pdf_url }}" target="_blank" class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium">PDF</a>
+              {% else %}
+              <span class="text-zinc-400">&mdash;</span>
+              {% endif %}
+            </td>
+            <td class="py-3 pr-4 whitespace-nowrap">
+              {% if item.proof_url %}
+              <a href="{{ item.proof_url }}" target="_blank" class="text-emerald-600 dark:text-emerald-400 hover:underline font-medium">Screenshot</a>
+              {% else %}
+              <span class="text-zinc-400 text-[11px]">Verified</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="8" class="py-10 text-center text-zinc-500">
+              No applications match the active filters.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination Bar -->
+    {% if total_pages > 1 %}
+    <div class="px-4 py-3 border-t border-zinc-200/80 dark:border-zinc-800/80 flex items-center justify-between text-xs text-zinc-500">
+      <span>Page <strong class="text-zinc-900 dark:text-zinc-100">{{ page_num }}</strong> of {{ total_pages }}</span>
+      <div class="flex items-center gap-2">
+        {% if page_num > 1 %}
+        <a href="/?page_num={{ page_num - 1 }}&session_filter={{ session_filter }}&channel_filter={{ channel_filter }}&status_filter={{ status_filter }}&q={{ q }}"
+           class="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 font-medium">
+          &larr; Previous
+        </a>
+        {% endif %}
+        {% if page_num < total_pages %}
+        <a href="/?page_num={{ page_num + 1 }}&session_filter={{ session_filter }}&channel_filter={{ channel_filter }}&status_filter={{ status_filter }}&q={{ q }}"
+           class="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 font-medium">
+          Next &rarr;
+        </a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </section>
+
+</div>
+{% endblock %}

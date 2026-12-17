@@ -1,0 +1,154 @@
+<div id="automation-panel-container"
+     {% if is_running %}
+     hx-get="/api/automation/status"
+     hx-trigger="every 2s"
+     hx-swap="outerHTML"
+     {% endif %}
+     class="rounded-2xl border {% if is_running %}border-indigo-500/60 bg-white dark:bg-zinc-900/90{% else %}border-zinc-200/80 dark:border-zinc-800/80 bg-white dark:bg-zinc-900/60{% endif %} p-5 transition-all">
+
+  <!-- Header -->
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5">
+      {% if is_running %}
+      <span class="relative flex h-2.5 w-2.5">
+        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+      </span>
+      <div>
+        <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Automation Running</h2>
+        <p class="text-xs text-zinc-500">Applying sequentially across selected portals with &ge; 20 LPA &amp; geo guardrails.</p>
+      </div>
+      {% else %}
+      <span class="h-2 w-2 rounded-full bg-zinc-400"></span>
+      <div>
+        <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Autonomous Portal Launcher</h2>
+        <p class="text-xs text-zinc-500">Select portals to scrape, tailor resumes, and submit applications end-to-end.</p>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if is_running %}
+    <button hx-post="/api/automation/stop"
+            hx-target="#automation-panel-container"
+            hx-swap="outerHTML"
+            class="px-3.5 py-1.5 rounded-lg font-medium text-xs bg-rose-600 hover:bg-rose-500 text-white cursor-pointer transition-colors">
+      Stop Run
+    </button>
+    {% endif %}
+  </div>
+
+  {% if is_running %}
+  <!-- Live Execution Stream -->
+  <div class="mt-4 space-y-2">
+    <div class="flex items-center justify-between text-[11px] text-zinc-500">
+      <span>Live Execution Log</span>
+      <span>Refreshing every 2s</span>
+    </div>
+    <div class="p-3.5 rounded-xl bg-zinc-950 text-zinc-300 font-mono text-[11px] max-h-56 overflow-y-auto space-y-1 border border-zinc-800/80">
+      {% if recent_logs %}
+        {% for line in recent_logs %}
+        <div class="leading-relaxed whitespace-pre-wrap {% if 'marked as APPLIED' in line or 'Confirmed' in line or 'completed' in line %}text-emerald-400 font-medium{% elif 'WARNING' in line or 'Error' in line %}text-amber-400{% else %}text-zinc-300{% endif %}">{{ line }}</div>
+        {% endfor %}
+      {% else %}
+        <div class="text-zinc-500 animate-pulse">Starting worker process...</div>
+      {% endif %}
+    </div>
+  </div>
+  {% else %}
+
+  <form hx-post="/api/automation/start"
+        hx-target="#automation-panel-container"
+        hx-swap="outerHTML"
+        class="mt-4 space-y-4">
+
+    <!-- Portal Chips -->
+    <div class="space-y-2">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-medium uppercase tracking-wider text-zinc-500">Target Portals &amp; Career Sites</span>
+        <div class="flex items-center gap-2 text-[11px]">
+          <button type="button" onclick="document.querySelectorAll('#portal-grid input[type=checkbox]').forEach(c => c.checked = true)" class="text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">Select All</button>
+          <span class="text-zinc-400">&middot;</span>
+          <button type="button" onclick="document.querySelectorAll('#portal-grid input[type=checkbox]').forEach(c => c.checked = false)" class="text-zinc-500 hover:underline cursor-pointer">Clear</button>
+        </div>
+      </div>
+
+      <div id="portal-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-950/50 hover:border-indigo-400/60 cursor-pointer text-xs">
+          <input type="checkbox" name="direct_portals" value="true" {% if not params or params.direct_portals %}checked{% endif %} class="rounded text-indigo-600 focus:ring-0" />
+          <span class="font-medium text-zinc-800 dark:text-zinc-200">Direct Career Sites</span>
+        </label>
+        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-950/50 hover:border-indigo-400/60 cursor-pointer text-xs">
+          <input type="checkbox" name="ats_boards" value="true" {% if not params or params.ats_boards %}checked{% endif %} class="rounded text-indigo-600 focus:ring-0" />
+          <span class="font-medium text-zinc-800 dark:text-zinc-200">ATS (GH / Lever / Ashby)</span>
+        </label>
+        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-950/50 hover:border-indigo-400/60 cursor-pointer text-xs">
+          <input type="checkbox" name="amazon_jobs" value="true" {% if params and params.amazon_jobs %}checked{% endif %} class="rounded text-indigo-600 focus:ring-0" />
+          <span class="font-medium text-zinc-800 dark:text-zinc-200">Amazon Jobs</span>
+        </label>
+        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-950/50 hover:border-indigo-400/60 cursor-pointer text-xs">
+          <input type="checkbox" name="iimjobs" value="true" {% if not params or params.iimjobs %}checked{% endif %} class="rounded text-indigo-600 focus:ring-0" />
+          <span class="font-medium text-zinc-800 dark:text-zinc-200">IIMJobs</span>
+        </label>
+        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-950/50 hover:border-indigo-400/60 cursor-pointer text-xs">
+          <input type="checkbox" name="wellfound" value="true" {% if params and params.wellfound %}checked{% endif %} class="rounded text-indigo-600 focus:ring-0" />
+          <span class="font-medium text-zinc-800 dark:text-zinc-200">Wellfound</span>
+        </label>
+        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-950/50 hover:border-indigo-400/60 cursor-pointer text-xs">
+          <input type="checkbox" name="remote_jobs" value="true" {% if not params or params.remote_jobs %}checked{% endif %} class="rounded text-indigo-600 focus:ring-0" />
+          <span class="font-medium text-zinc-800 dark:text-zinc-200">Remote Jobs</span>
+        </label>
+        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-950/50 hover:border-indigo-400/60 cursor-pointer text-xs">
+          <input type="checkbox" name="naukri_apply" value="true" {% if params and params.naukri_apply %}checked{% endif %} class="rounded text-indigo-600 focus:ring-0" />
+          <span class="font-medium text-zinc-800 dark:text-zinc-200">Naukri.com</span>
+        </label>
+        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-950/50 hover:border-indigo-400/60 cursor-pointer text-xs">
+          <input type="checkbox" name="easy_apply" value="true" {% if params and params.easy_apply %}checked{% endif %} class="rounded text-indigo-600 focus:ring-0" />
+          <span class="font-medium text-zinc-800 dark:text-zinc-200">LinkedIn Easy Apply</span>
+        </label>
+        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-950/50 hover:border-indigo-400/60 cursor-pointer text-xs">
+          <input type="checkbox" name="home_posts" value="true" {% if params and params.home_posts %}checked{% endif %} class="rounded text-indigo-600 focus:ring-0" />
+          <span class="font-medium text-zinc-800 dark:text-zinc-200">LinkedIn Feed &amp; Mail</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Bottom Controls Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-zinc-200/70 dark:border-zinc-800/70">
+      <div class="flex flex-wrap items-center gap-4 text-xs">
+        <div class="flex items-center gap-2">
+          <label class="flex items-center gap-1.5 cursor-pointer">
+            <input type="radio" name="ai_mode" value="without_ai" {% if not params or params.ai_mode != 'with_ai' %}checked{% endif %} class="text-indigo-600 focus:ring-0" />
+            <span class="text-zinc-700 dark:text-zinc-300 font-medium">Rule Engine</span>
+          </label>
+          <label class="flex items-center gap-1.5 cursor-pointer">
+            <input type="radio" name="ai_mode" value="with_ai" {% if params and params.ai_mode == 'with_ai' %}checked{% endif %} class="text-indigo-600 focus:ring-0" />
+            <span class="text-zinc-700 dark:text-zinc-300 font-medium">Gemini AI</span>
+          </label>
+        </div>
+
+        <label class="flex items-center gap-1.5 cursor-pointer">
+          <input type="checkbox" name="supervision" value="true" {% if not params or params.supervision %}checked{% endif %} class="rounded text-indigo-600 focus:ring-0" />
+          <span class="text-zinc-600 dark:text-zinc-400">Safety Filter (&ge;20 LPA)</span>
+        </label>
+
+        <label class="flex items-center gap-1.5 cursor-pointer">
+          <input type="checkbox" name="scrape_first" value="true" {% if not params or params.scrape_first %}checked{% endif %} class="rounded text-indigo-600 focus:ring-0" />
+          <span class="text-zinc-600 dark:text-zinc-400">Scrape Fresh Jobs First</span>
+        </label>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-1.5 text-xs">
+          <span class="text-zinc-500">Limit</span>
+          <input type="number" name="max_jobs" value="{{ (params.max_jobs if params else 50) or 50 }}" min="1" max="300"
+                 class="w-16 px-2 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 text-xs font-semibold text-center focus:outline-none focus:border-indigo-500" />
+        </div>
+        <button type="submit"
+                class="px-4 py-2 rounded-xl font-medium text-xs bg-indigo-600 hover:bg-indigo-500 text-white transition-colors cursor-pointer">
+          Start Automation
+        </button>
+      </div>
+    </div>
+  </form>
+  {% endif %}
+</div>

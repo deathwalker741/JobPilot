@@ -1,0 +1,42 @@
+# Example Screening Question Answer Bank (copy to data/master/answers_bank.yaml or run scripts/setup_user.py)
+compensation:
+  current_ctc_lpa: "15"
+  current_ctc_inr: "1500000"
+  current_ctc_text: "15 LPA"
+  expected_ctc_lpa: "22"
+  expected_ctc_inr: "2200000"
+  expected_ctc_text: "22 LPA (Negotiable)"
+  currency: "INR"
+
+notice_period:
+  status: "30 days"
+  days_numeric: "30"
+  immediate_numeric: "30"
+  joining_date: ""
+  joining_date_iso: ""
+  text: "30 days (Negotiable)"
+
+locations:
+  current_city: "Bengaluru"
+  country: "India"
+  preferred_cities:
+    - "Bengaluru"
+    - "Hyderabad"
+    - "Mumbai"
+    - "Pune"
+    - "Remote"
+  willing_to_relocate: "Yes"
+
+experience_years:
+  total: "3"
+
+education:
+  highest_degree: "B.Tech"
+  institution: "Your University"
+  graduation_year: "2023"
+  full_text: "B.Tech, Your University (2023)"
+
+work_authorization:
+  india_authorized: "Yes"
+  requires_sponsorship: "No"
+  gender: ""

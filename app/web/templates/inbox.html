@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="space-y-5">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">Recruiter Inbox</h1>
+      <p class="text-xs text-zinc-500 mt-0.5">{{ total_msgs }} messages{% if filter_type != 'all' %} filtered from {{ all_msgs_count }}{% endif %}.</p>
+    </div>
+    <form method="post" action="/inbox/sync-gmail" class="inline">
+      <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium cursor-pointer transition-colors">
+        Sync Gmail Replies
+      </button>
+    </form>
+  </div>
+
+  <!-- Filter Pills -->
+  <div class="flex flex-wrap items-center gap-1.5 text-xs font-medium">
+    {% for val, label in [('all', 'All'), ('interview_invite', 'Interviews'), ('acknowledgement', 'Acknowledgements'), ('rejection', 'Rejections'), ('other', 'Other')] %}
+    <a href="/inbox?filter_type={{ val }}"
+       class="px-3 py-1.5 rounded-lg border transition-colors {% if filter_type == val %}bg-zinc-900 text-white border-zinc-900 dark:bg-white dark:text-zinc-900 dark:border-white{% else %}border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white{% endif %}">
+      {{ label }}
+    </a>
+    {% endfor %}
+  </div>
+
+  <div class="divide-y divide-zinc-200/80 dark:divide-zinc-800/80 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-white dark:bg-zinc-900/60 overflow-hidden">
+    {% for item in items %}
+    <div class="p-4 space-y-1.5 text-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-semibold text-zinc-900 dark:text-zinc-100">{{ item.msg.subject }}</span>
+        <div class="flex items-center gap-1.5">
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 uppercase">{{ item.msg.classification.value }}</span>
+          {% if item.app %}
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 uppercase">{{ item.app.status.value }}</span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="text-xs text-zinc-500">
+        From <strong class="text-zinc-700 dark:text-zinc-300">{{ item.msg.sender }}</strong>
+        {% if item.job %} &middot; <strong class="text-zinc-700 dark:text-zinc-300">{{ item.job.company }} — {{ item.job.title }}</strong>{% endif %}
+      </div>
+      <p class="text-xs pt-0.5 text-zinc-600 dark:text-zinc-400 leading-relaxed">{{ item.msg.snippet }}</p>
+      {% if item.app %}
+      <button hx-get="/inbox/followup/{{ item.app.id }}" hx-target="#followup-{{ item.msg.id }}" class="text-xs text-indigo-600 dark:text-indigo-400 hover:underline pt-1 font-medium cursor-pointer">
+        Draft Follow-Up
+      </button>
+      <div id="followup-{{ item.msg.id }}"></div>
+      {% endif %}
+    </div>
+    {% else %}
+    <p class="p-8 text-center text-xs text-zinc-500">No recruiter messages match this filter.</p>
+    {% endfor %}
+  </div>
+
+  {% if total_pages > 1 %}
+  <div class="flex items-center justify-between text-xs text-zinc-500">
+    <span>Page <strong class="text-zinc-900 dark:text-zinc-100">{{ page_num }}</strong> of {{ total_pages }}</span>
+    <div class="flex items-center gap-2">
+      {% if page_num > 1 %}
+      <a href="/inbox?filter_type={{ filter_type }}&page_num={{ page_num - 1 }}" class="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 font-medium">&larr; Previous</a>
+      {% endif %}
+      {% if page_num < total_pages %}
+      <a href="/inbox?filter_type={{ filter_type }}&page_num={{ page_num + 1 }}" class="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 font-medium">Next &rarr;</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

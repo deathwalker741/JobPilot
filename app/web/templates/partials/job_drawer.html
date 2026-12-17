@@ -1,0 +1,28 @@
+<div class="space-y-4">
+  <div>
+    <h2 class="text-lg font-bold">{{ job.title }}</h2>
+    <p class="text-sm text-slate-500">{{ job.company }} • {{ job.location }} ({{ job.remote_type }})</p>
+    <a href="{{ job.apply_url or job.url }}" target="_blank" class="text-xs text-indigo-500 hover:underline">Open Direct Posting ↗</a>
+  </div>
+
+  {% if score %}
+  <div class="p-3 rounded bg-indigo-50 dark:bg-indigo-950/60 text-xs space-y-1">
+    <div><strong>Final Score:</strong> {{ score.final_score }} (Emb {{ score.embedding_score }}, KW {{ score.keyword_score }}, Rules {{ score.rules_score }}, Judge {{ score.llm_score }})</div>
+    <div><strong>Rationale:</strong> {{ score.rationale }}</div>
+    <div><strong>Matched Skills:</strong> {{ score.matched_skills | join(', ') }}</div>
+    <div><strong>Missing Skills:</strong> {{ score.missing_skills | join(', ') or 'None' }}</div>
+  </div>
+  {% endif %}
+
+  <div class="flex flex-wrap gap-2">
+    <form method="post" action="/jobs/{{ job.id }}/tailor">
+      <button type="submit" class="px-3 py-1.5 rounded bg-indigo-600 text-white text-xs">Tailor Resume &amp; Cover Note</button>
+    </form>
+    <button hx-post="/jobs/{{ job.id }}/apply-assist" hx-target="#apply-assist-box" class="px-3 py-1.5 rounded bg-emerald-600 text-white text-xs">Prepare Apply Assist</button>
+  </div>
+
+  <div id="apply-assist-box"></div>
+
+  <div class="text-xs whitespace-pre-wrap max-h-80 overflow-y-auto border-t border-slate-200 dark:border-slate-800 pt-3">{{ job.description_text }}</div>
+</div>
+

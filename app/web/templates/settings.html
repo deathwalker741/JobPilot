@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="space-y-5">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">Settings</h1>
+      <p class="text-xs text-zinc-500 mt-0.5">LLM configuration, target ATS boards, and database backup.</p>
+    </div>
+    <form method="post" action="/export/backup">
+      <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium cursor-pointer transition-colors">
+        Backup SQLite DB
+      </button>
+    </form>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+    <div class="p-5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-white dark:bg-zinc-900/60 space-y-3">
+      <h2 class="font-semibold text-sm text-zinc-900 dark:text-zinc-100">LLM Providers &amp; Limits</h2>
+      <div class="text-zinc-600 dark:text-zinc-400"><strong class="text-zinc-900 dark:text-zinc-200">Fallback Chain:</strong> {{ providers | join(' &rarr; ') | safe }}</div>
+      <div class="text-zinc-600 dark:text-zinc-400"><strong class="text-zinc-900 dark:text-zinc-200">Daily Email Send Limit:</strong> {{ max_daily_sends }}/day</div>
+      <ul class="pt-2 border-t border-zinc-200/70 dark:border-zinc-800/70 space-y-2">
+        {% for key, configured in api_status.items() %}
+        <li class="flex justify-between items-center">
+          <span class="font-mono text-zinc-700 dark:text-zinc-300">{{ key }}</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-medium {% if configured %}bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300{% else %}bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400{% endif %}">
+            {% if configured %}Configured{% else %}Fallback Active{% endif %}
+          </span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="p-5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-white dark:bg-zinc-900/60 space-y-3">
+      <h2 class="font-semibold text-sm text-zinc-900 dark:text-zinc-100">Target ATS Boards ({{ targets | length }})</h2>
+      <p class="text-zinc-500">Direct Greenhouse, Lever, and Ashby boards polled automatically:</p>
+      <div class="flex flex-wrap gap-1.5 pt-1">
+        {% for t in targets %}
+        <span class="px-2.5 py-1 rounded-lg text-[11px] bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">{{ t.name }} <span class="text-zinc-400">({{ t.ats }})</span></span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

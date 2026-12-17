@@ -1,0 +1,18 @@
+<div class="p-3 rounded border border-emerald-500/40 bg-emerald-50/40 dark:bg-emerald-950/30 text-xs space-y-2">
+  <div class="font-bold text-emerald-700 dark:text-emerald-300">Application Pre-Fill Ready (Stopped Before Submit)</div>
+  <div><strong>Target URL:</strong> <a href="{{ payload.target_url }}" target="_blank" class="underline">{{ payload.target_url }}</a></div>
+  <div><strong>Resume PDF:</strong> {{ payload.known_fields.resume_file or 'Run Tailor first' }}</div>
+  {% if payload.uncertain_fields %}
+  <div class="text-amber-500"><strong>Uncertain Fields Flagged for Review:</strong> {{ payload.uncertain_fields | join(', ') }}</div>
+  {% endif %}
+  <div class="pt-1">
+    <button hx-post="/jobs/{{ job.id }}/launch-browser" hx-target="#browser-prefill-status-{{ job.id }}" class="px-3 py-1 rounded bg-indigo-600 text-white font-semibold">Launch Browser &amp; Pre-Fill Form (Stops Before Submit)</button>
+    <div id="browser-prefill-status-{{ job.id }}"></div>
+  </div>
+  <form method="post" action="/jobs/{{ job.id }}/mark-applied" class="pt-2 flex gap-2 items-center">
+    <input type="hidden" name="method" value="portal" />
+    <input type="text" name="notes" placeholder="Optional submission note..." class="px-2 py-1 rounded border border-slate-300 dark:border-slate-700 bg-transparent flex-1" />
+    <button type="submit" class="px-3 py-1 rounded bg-emerald-600 text-white font-semibold">I Submitted (Mark Applied)</button>
+  </form>
+</div>
+

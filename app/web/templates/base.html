@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark light" />
+  <script>
+    (function() {
+      try {
+        var saved = localStorage.getItem('jobpilot-theme');
+        var useDark = saved ? (saved === 'dark') : true;
+        document.documentElement.classList.toggle('dark', useDark);
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.content = useDark ? 'dark' : 'light';
+      } catch (e) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+  <meta name="theme-color" content="#09090b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="JobPilot" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <title>JobPilot — Career Automation Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] } } }
+    };
+    function toggleTheme() {
+      var isDark = document.documentElement.classList.toggle('dark');
+      try { localStorage.setItem('jobpilot-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+      var meta = document.querySelector('meta[name="color-scheme"]');
+      if (meta) meta.content = isDark ? 'dark' : 'light';
+    }
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+    }
+  </script>
+  <style>
+    :root { color-scheme: light dark; }
+    .dark { color-scheme: dark; }
+    #mobile-nav[popover] {
+      inset: 3.75rem 0.75rem auto 0.75rem;
+      margin: 0;
+      width: auto;
+    }
+    #mobile-nav::backdrop {
+      background: rgba(9, 9, 11, 0.5);
+      backdrop-filter: blur(2px);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen flex flex-col pb-16 md:pb-0">
+
+  <!-- Compact Sticky Top Navigation -->
+  <header class="border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <a href="/" class="font-semibold text-base tracking-tight text-zinc-900 dark:text-white flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-indigo-500 ring-4 ring-indigo-500/20"></span>
+          JobPilot
+        </a>
+        <span class="hidden lg:inline-flex items-center text-[11px] font-medium px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-600 dark:bg-zinc-900 dark:text-zinc-400 border border-zinc-200/80 dark:border-zinc-800">
+          &ge; 20 LPA
+        </span>
+      </div>
+
+      <!-- Desktop Primary Nav -->
+      <nav aria-label="Primary" class="hidden md:flex items-center gap-1 text-xs font-medium">
+        {% set nav_items = [
+          ('dashboard', '/', 'Overview'),
+          ('jobs', '/jobs', 'Jobs'),
+          ('kanban', '/kanban', 'Tracker'),
+          ('studio', '/studio', 'Resumes'),
+          ('inbox', '/inbox', 'Inbox'),
+          ('analytics', '/analytics', 'Analytics'),
+          ('settings', '/settings', 'Settings')
+        ] %}
+        {% for key, href, label in nav_items %}
+        <a href="{{ href }}"
+           {% if page == key %}aria-current="page"{% endif %}
+           class="px-3 py-1.5 rounded-lg transition-colors {% if page == key %}bg-zinc-900 text-white dark:bg-white dark:text-zinc-900 font-semibold shadow-sm{% else %}text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-900{% endif %}">
+          {{ label }}
+        </a>
+        {% endfor %}
+      </nav>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="ai-mode-toggle-wrap">
+          {% if is_ai_enabled() %}
+          <button
+            hx-post="/api/toggle-ai-mode"
+            hx-target="#ai-mode-toggle-wrap"
+            hx-swap="innerHTML"
+            class="px-2.5 py-1.5 rounded-lg font-medium text-[11px] bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/80 flex items-center gap-1.5 cursor-pointer"
+            title="Switch to Rule Engine (0 AI credits)">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            AI On
+          </button>
+          {% else %}
+          <button
+            hx-post="/api/toggle-ai-mode"
+            hx-target="#ai-mode-toggle-wrap"
+            hx-swap="innerHTML"
+            class="px-2.5 py-1.5 rounded-lg font-medium text-[11px] bg-zinc-100 text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 flex items-center gap-1.5 cursor-pointer"
+            title="Switch to Gemini AI">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+            Rule Engine
+          </button>
+          {% endif %}
+        </span>
+
+        <button type="button" onclick="toggleTheme()"
+                class="p-1.5 px-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 text-[11px] font-medium text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-900 cursor-pointer"
+                title="Toggle light/dark theme" aria-label="Toggle light/dark theme">
+          <span class="dark:hidden">Dark</span>
+          <span class="hidden dark:inline">Light</span>
+        </button>
+
+        <!-- Mobile Menu Popover Trigger -->
+        <button type="button"
+                popovertarget="mobile-nav"
+                popovertargetaction="toggle"
+                aria-controls="mobile-nav"
+                class="md:hidden px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-900 cursor-pointer">
+          Menu
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Native Popover Mobile Navigation Menu -->
+  <nav id="mobile-nav" popover="auto" aria-label="Mobile menu"
+       class="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-2 shadow-xl text-sm">
+    <div class="grid grid-cols-2 gap-1.5">
+      {% for key, href, label in [
+        ('dashboard', '/', 'Overview'),
+        ('jobs', '/jobs', 'Jobs'),
+        ('kanban', '/kanban', 'Tracker'),
+        ('studio', '/studio', 'Resumes'),
+        ('inbox', '/inbox', 'Inbox'),
+        ('analytics', '/analytics', 'Analytics'),
+        ('settings', '/settings', 'Settings')
+      ] %}
+      <a href="{{ href }}"
+         {% if page == key %}aria-current="page"{% endif %}
+         class="px-3 py-2.5 rounded-xl font-medium transition-colors {% if page == key %}bg-zinc-900 text-white dark:bg-white dark:text-zinc-900{% else %}text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800{% endif %}">
+        {{ label }}
+      </a>
+      {% endfor %}
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Compact Mobile Bottom Tab Bar -->
+  <nav aria-label="Quick navigation"
+       class="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-zinc-200/90 dark:border-zinc-800/90 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md">
+    <div class="grid grid-cols-5 h-14 text-[11px] font-medium">
+      {% for key, href, label in [
+        ('dashboard', '/', 'Home'),
+        ('jobs', '/jobs', 'Jobs'),
+        ('kanban', '/kanban', 'Tracker'),
+        ('inbox', '/inbox', 'Inbox'),
+        ('analytics', '/analytics', 'Stats')
+      ] %}
+      <a href="{{ href }}"
+         {% if page == key %}aria-current="page"{% endif %}
+         class="flex flex-col items-center justify-center gap-0.5 transition-colors {% if page == key %}text-indigo-600 dark:text-indigo-400 font-semibold{% else %}text-zinc-500 dark:text-zinc-400{% endif %}">
+        <span>{{ label }}</span>
+        {% if page == key %}<span class="w-4 h-0.5 rounded-full bg-indigo-500"></span>{% endif %}
+      </a>
+      {% endfor %}
+    </div>
+  </nav>
+</body>
+</html>
